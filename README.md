@@ -1,75 +1,57 @@
-# Simplified Trading Wrapper SDK & Backend
+# Bajaj Trading System - SDK & Backend Wrapper
 
-This project implements a simplified Trading API platform and a corresponding Wrapper SDK. It simulates core trading workflows like viewing instruments, placing orders, checking status, and viewing portfolios.
+This project implements a simplified Trading API platform and a corresponding Wrapper SDK, simulating core trading workflows as per the assignment requirements.
 
-## Table of Contents
-1. [Architecture](#architecture)
-2. [Setup and Run](#setup-and-run)
-3. [API Details](#api-details)
-4. [SDK Usage](#sdk-usage)
-5. [Assumptions](#assumptions)
+## Functional Coverage
+- **Instrument APIs**: `GET /api/v1/instruments` with fields `symbol`, `exchange`, `instrumentType`, `lastTradedPrice`.
+- **Order Management APIs**: `POST /api/v1/orders` with `type` (BUY/SELL), `style` (MARKET/LIMIT), `quantity`, and `price`. Supported states: `NEW`, `PLACED`, `EXECUTED`.
+- **Trade APIs**: `GET /api/v1/trades` fetching executed fills.
+- **Portfolio APIs**: `GET /api/v1/portfolio` with fields `symbol`, `quantity`, `averagePrice`, `currentValue`.
+- **Web Frontend**: A premium, glassmorphic dashboard (HTML/CSS/JS) for visual trading and portfolio tracking.
 
-## Architecture
-- **Backend**: Built with Python/Flask using in-memory storage.
-- **SDK**: A Python class-based wrapper using the `requests` library.
-- **Workflow**: 
-  - Instruments are pre-loaded.
-  - MARKET orders execute immediately.
-  - LIMIT orders execute if the limit price conditions are met relative to the Last Traded Price (LTP).
-  - Executed orders create Trade records and update the Portfolio.
+## Technology Stack
+- **Backend**: Python (Flask)
+- **Database**: In-memory storage (Dictionary/List based)
+- **Format**: JSON
 
 ## Setup and Run
 
-### Prerequisites
+### 1. Prerequisites
 - Python 3.10+
-- pip
+- `pip install flask flask-cors requests`
 
-### 1. Install Dependencies
+### 2. Execution
+
+To run the full demonstration, execute:
 ```bash
-pip install flask flask-cors requests
+python run_demo.py
+```
+*(This launcher script handles starting the backend and running the SDK demo automatically).*
+
+Alternatively, run manually:
+**Terminal 1 (Backend)**: `python -m backend.app`
+**Terminal 2 (SDK Demo)**: `python examples/demo.py`
+
+## Sample API Usage (CURL Examples)
+
+**Fetch Instruments**
+```bash
+curl http://127.0.0.1:5001/api/v1/instruments
 ```
 
-### 2. Start the Backend Server
+**Place a Market Order**
 ```bash
-# From the project root
-python -m backend.app
-```
-(Keep this running in one terminal window)
-
-### 3. Run the Demo Script
-```bash
-# From the project root
-python examples/demo.py
+curl -X POST http://127.0.0.1:5001/api/v1/orders \
+     -H "Content-Type: application/json" \
+     -d '{"symbol": "BAJAJFINSV", "type": "BUY", "style": "MARKET", "quantity": 10}'
 ```
 
-## API Details
-All APIs use `http://localhost:5000/api/v1` as the base URL.
-
-- `GET /instruments`: Fetch all tradable instruments.
-- `POST /orders`: Place a new order.
-  - Body: `{"symbol": "RELIANCE", "type": "BUY", "style": "MARKET", "quantity": 10}`
-- `GET /orders/{orderId}`: Get status and details of an order.
-- `GET /trades`: Get all executed trades.
-- `GET /portfolio`: Get current holdings and their values.
-
-## SDK Usage
-```python
-from sdk.trading_sdk import TradingSDK
-
-sdk = TradingSDK(base_url="http://localhost:5000/api/v1")
-
-# Fetch instruments
-instruments = sdk.get_instruments()
-
-# Place a market order
-order = sdk.place_order(symbol="RELIANCE", side="BUY", style="MARKET", quantity=5)
-
-# Get portfolio
-portfolio = sdk.get_portfolio()
+**Fetch Portfolio**
+```bash
+curl http://127.0.0.1:5001/api/v1/portfolio
 ```
 
 ## Assumptions
-1. **Simplified Execution**: Market orders execute exactly at the instrument's lastTradedPrice.
-2. **Persistence**: All data is stored in-memory and will be lost when the server restarts.
-3. **Authentication**: Authentication is mocked (single user implicitly handled).
-4. **Validation**: Basic validation for quantity (>0) and limit price is implemented in both SDK and Backend.
+1. **Simplified Execution**: Market orders execute at the instrument's `lastTradedPrice`.
+2. **Limit Orders**: A limit order executes immediately if the limit price is favorable compared to the current market price, otherwise it remains in `PLACED` state.
+3. **Mock Authentication**: A single user is assumed; no explicit auth token is required for this simulation.
