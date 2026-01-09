@@ -1,13 +1,13 @@
-class TradingSDKError(Exception):
-    """Base exception for Trading SDK"""
+class BajajClientException(Exception):
+    """Parent class for client-side issues"""
     pass
 
-class ValidationError(TradingSDKError):
-    """Raised when request validation fails"""
+class RequestValidationError(BajajClientException):
+    """Triggered by invalid input prior to dispatch"""
     pass
 
-class APIError(TradingSDKError):
-    """Raised when API returns an error"""
-    def __init__(self, message, status_code=None):
-        super().__init__(message)
-        self.status_code = status_code
+class RemoteServiceError(BajajClientException):
+    """Triggered by remote endpoint failure"""
+    def __init__(self, details, code=None):
+        super().__init__(details)
+        self.code = code

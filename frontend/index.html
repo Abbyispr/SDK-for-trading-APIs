@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bajaj Broking | Trading API Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="Bajaj-logo.jpg" alt="Bajaj Logo" class="main-logo">
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="dashboard"><i class="fas fa-th-large"></i> Dashboard</li>
+                <li data-tab="credentials"><i class="fas fa-key"></i> API Keys</li>
+                <li data-tab="market"><i class="fas fa-chart-line"></i> Market Explorer</li>
+                <li data-tab="playground"><i class="fas fa-terminal"></i> API Playground</li>
+                <li data-tab="trades"><i class="fas fa-list-ul"></i> Activity Logs</li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="api-status">
+                    <span class="status-dot online"></span>
+                    <span>API v1.0 - Online</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            <header class="top-bar">
+                <div class="breadcrumb">
+                    <span id="breadcrumb-parent">Portal</span> / <span id="breadcrumb-current">Dashboard</span>
+                </div>
+                <div class="user-profile">
+                    <div class="balance-info">
+                        <span class="label">Available Funds</span>
+                        <span id="wallet-balance">$50,000.00</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="avatar">AS</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <div id="tab-dashboard" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Orders</h3>
+                            <p id="stat-total-orders">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-check-double"></i></div>
+                        <div class="stat-info">
+                            <h3>Success Rate</h3>
+                            <p id="stat-success-rate">100%</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info">
+                            <h3>Latency</h3>
+                            <p>12ms</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <div class="card-header">
+                        <h2>Portfolio Overview</h2>
+                        <button class="btn-outline" onclick="tabs['portfolio'].click()"><i class="fas fa-expand"></i>
+                            View All</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="portfolio-table-mini">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Holdings</th>
+                                    <th>Current Value</th>
+                                    <th>P/L</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portfolio-list-mini"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Credentials Section -->
+            <div id="tab-credentials" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>API Credentials</h2>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div class="credential-group">
+                        <label>Application ID</label>
+                        <div class="copy-input">
+                            <input type="text" value="BAJAJ_APP_8829103" readonly>
+                            <button class="btn-icon" onclick="copyText('BAJAJ_APP_8829103')"><i
+                                    class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="credential-group">
+                        <label>API Key (Production)</label>
+                        <div class="copy-input">
+                            <input type="password" value="sk_live_51M3fA9S8zQ7xK4" readonly>
+                            <button class="btn-icon" onclick="copyText('sk_live_51M3fA9S8zQ7xK4')"><i
+                                    class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="alert warn">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Never share your Private Key in publicly accessible areas (GitHub, etc).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Explorer Section -->
+            <div id="tab-market" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Tradable Instruments</h2>
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search instruments..." id="market-search">
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="instrument-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Exchange</th>
+                                    <th>Type</th>
+                                    <th>Last Price</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="instrument-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Playground Section -->
+            <div id="tab-playground" class="tab-content" style="display: none;">
+                <section class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Instruction Playground</h2>
+                            <span class="badge">POST /orders</span>
+                        </div>
+                        <form id="order-form">
+                            <div class="form-group">
+                                <label>Target Asset (Symbol)</label>
+                                <select id="order-symbol">
+                                    <option value="" disabled selected>Select an instrument...</option>
+                                </select>
+                            </div>
+                            <div class="side-selector">
+                                <label class="radio-btn">
+                                    <input type="radio" name="order-side" value="BUY" checked>
+                                    <span class="radio-label buy">BUY</span>
+                                </label>
+                                <label class="radio-btn">
+                                    <input type="radio" name="order-side" value="SELL">
+                                    <span class="radio-label sell">SELL</span>
+                                </label>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Quantity</label>
+                                    <input type="number" id="order-qty" value="1" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Order Type</label>
+                                    <select id="order-style">
+                                        <option value="MARKET">Market</option>
+                                        <option value="LIMIT">Limit</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group" id="limit-price-group" style="display: none;">
+                                <label>Limit Price</label>
+                                <input type="number" id="order-price" step="0.01">
+                            </div>
+                            <button type="submit" class="btn-primary">Execute API Request</button>
+                        </form>
+                    </div>
+
+                    <div class="card console-card">
+                        <div class="card-header">
+                            <h2>Response Console</h2>
+                            <button class="btn-clear" onclick="clearConsole()"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <div id="api-console" class="code-box">
+                            <pre><code class="json">// Waiting for request...</code></pre>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Trades Section -->
+            <div id="tab-trades" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>API Activity Log</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="trades-table">
+                            <thead>
+                                <tr>
+                                    <th>Reference ID</th>
+                                    <th>Asset</th>
+                                    <th>Type</th>
+                                    <th>Volume</th>
+                                    <th>Fill Price</th>
+                                    <th>Execution Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trades-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast system -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
